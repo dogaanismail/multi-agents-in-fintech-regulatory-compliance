@@ -15,7 +15,6 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
     }
 }
 
@@ -41,8 +40,8 @@ dependencies {
 
     testImplementation testFixtures(project(':security-library:service-security'))
     testImplementation 'org.springframework.boot:spring-boot-webmvc-test'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
     // Integration tests run the real Liquibase changelog against the Postgres container,
     // so schema drift between migrations and entities fails the build.
     testImplementation 'org.springframework.boot:spring-boot-starter-liquibase'

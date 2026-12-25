@@ -1,5 +1,24 @@
 import com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask
 
+// gradle-avro-plugin 1.9.1 is the last release (2023). It brings Avro 1.11.3 (CVE-2024-47561, CVE-2025-33042),
+// Jackson 2.14.2 and old commons-*. Raise them, so the code generator also uses the runtime Avro version.
+// When the library builds alone, it has no backend gradle.properties, so each value has a default.
+buildscript {
+    def versionOf = { String name, String fallback -> findProperty(name) ?: fallback }
+    dependencies {
+        constraints {
+            add('classpath', "org.apache.avro:avro-compiler:${versionOf('apacheAvroVersion', '1.12.2')}")
+            add('classpath', "org.apache.avro:avro:${versionOf('apacheAvroVersion', '1.12.2')}")
+            add('classpath', "com.fasterxml.jackson.core:jackson-core:${versionOf('jacksonVersion', '2.23.1')}")
+            add('classpath', "com.fasterxml.jackson.core:jackson-databind:${versionOf('jacksonVersion', '2.23.1')}")
+            add('classpath', "org.apache.commons:commons-compress:${versionOf('commonsCompressVersion', '1.28.0')}")
+            add('classpath', "org.apache.commons:commons-lang3:${versionOf('commonsLang3Version', '3.22.0')}")
+            add('classpath', "commons-codec:commons-codec:${versionOf('commons-codec.version', '1.23.0')}")
+            add('classpath', "com.github.luben:zstd-jni:${versionOf('zstdJniVersion', '1.6.0-3')}")
+        }
+    }
+}
+
 plugins {
     id 'java'
     id 'com.github.davidmc24.gradle.plugin.avro' version '1.9.1'
@@ -22,8 +41,23 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.apache.avro:avro:1.12.1'
-    implementation 'io.confluent:kafka-avro-serializer:8.1.0'
+    implementation "org.apache.avro:avro:${findProperty('apacheAvroVersion') ?: '1.12.2'}"
+    implementation "io.confluent:kafka-avro-serializer:${findProperty('avroSerializerVersion') ?: '8.4.1'}"
+
+    constraints {
+        add('implementation', "com.google.guava:guava:${findProperty('guavaVersion') ?: '33.8.0-jre'}") {
+            because 'CVE-2026-102554; Confluent 8.4.1 (latest) brings 32.0.1-jre'
+        }
+        add('implementation', "com.fasterxml.jackson.core:jackson-databind:${findProperty('jacksonVersion') ?: '2.23.1'}") {
+            because 'CVE-2026-142547; Confluent 8.4.1 brings 2.22.x'
+        }
+        add('implementation', "commons-codec:commons-codec:${findProperty('commons-codec.version') ?: '1.23.0'}") {
+            because 'Confluent 8.4.1 brings 1.19.0 through commons-compress'
+        }
+        add('implementation', "com.github.luben:zstd-jni:${findProperty('zstdJniVersion') ?: '1.6.0-3'}") {
+            because 'kafka-clients brings 1.5.7-17'
+        }
+    }
 }
 
 avro {

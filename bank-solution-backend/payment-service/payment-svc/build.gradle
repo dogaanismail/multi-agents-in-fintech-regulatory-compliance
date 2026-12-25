@@ -18,7 +18,6 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
     }
 }
 
@@ -48,9 +47,6 @@ dependencies {
     implementation project(':scheduler-library:scheduler')
     implementation project(':outbox-library:outbox')
 
-    // vulnerabilities
-    implementation "commons-fileupload:commons-fileupload:${commonsFileUploadVersion}"
-
     implementation 'org.postgresql:postgresql'
 
     // The migration jar owns the changelog at runtime; the tests run it so entity/changelog drift fails the build.
@@ -58,9 +54,9 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation testFixtures(project(':security-library:service-security'))
     testImplementation 'org.springframework.boot:spring-boot-webmvc-test'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:postgresql'
-    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-kafka'
     // Integration tests run the real Liquibase changelog against the Postgres container,
     // so schema drift between migrations and entities fails the build.
     testImplementation 'org.springframework.boot:spring-boot-starter-liquibase'

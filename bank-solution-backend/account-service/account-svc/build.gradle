@@ -18,7 +18,6 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
     }
 }
 
@@ -42,9 +41,6 @@ dependencies {
     implementation "org.apache.avro:avro:${apacheAvroVersion}"
     implementation project(':avro-schema-library-java')
 
-    // vulnerabilities
-    implementation "commons-fileupload:commons-fileupload:${commonsFileUploadVersion}"
-
     implementation project(':account-service:account-svc-db-migration-changelog')
     implementation 'org.postgresql:postgresql'
 
@@ -52,9 +48,9 @@ dependencies {
 
     testImplementation testFixtures(project(':security-library:service-security'))
     testImplementation 'org.springframework.boot:spring-boot-webmvc-test'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:postgresql'
-    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-kafka'
     // Integration tests run the real Liquibase changelog against the Postgres container,
     // so schema drift between migrations and entities fails the build.
     testImplementation 'org.springframework.boot:spring-boot-starter-liquibase'

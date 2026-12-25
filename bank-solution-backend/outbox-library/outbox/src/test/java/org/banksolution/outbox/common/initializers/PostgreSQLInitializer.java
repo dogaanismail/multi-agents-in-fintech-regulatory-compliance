@@ -4,7 +4,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 public class PostgreSQLInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
@@ -14,8 +14,8 @@ public class PostgreSQLInitializer implements ApplicationContextInitializer<Conf
      * sidecar removes it when the JVM exits.
      */
     @SuppressWarnings({"resource", "java:S2095"})
-    private static final PostgreSQLContainer<?> POSTGRESQL_CONTAINER =
-            new PostgreSQLContainer<>(DockerImageName.parse("postgres:16.2"));
+    private static final PostgreSQLContainer POSTGRESQL_CONTAINER =
+            new PostgreSQLContainer(DockerImageName.parse("postgres:16.2"));
 
     @Override
     public void initialize(@NonNull ConfigurableApplicationContext configurableApplicationContext) {
