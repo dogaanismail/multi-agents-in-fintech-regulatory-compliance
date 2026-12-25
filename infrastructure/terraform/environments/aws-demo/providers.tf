@@ -14,12 +14,12 @@ locals {
   kubernetes_api_token_command = {
     api_version = "client.authentication.k8s.io/v1beta1"
     command     = "aws"
-    args = ["eks", "get-token", "--cluster-name", module.cluster.cluster_name, "--region", var.region]
+    args        = ["eks", "get-token", "--cluster-name", module.cluster.cluster_name, "--region", var.region]
   }
 }
 
 provider "kubernetes" {
-  host = module.cluster.cluster_endpoint
+  host                   = module.cluster.cluster_endpoint
   cluster_ca_certificate = base64decode(module.cluster.cluster_certificate_authority_data)
 
   exec {
@@ -31,8 +31,8 @@ provider "kubernetes" {
 
 provider "helm" {
   kubernetes = {
-    host = module.cluster.cluster_endpoint
+    host                   = module.cluster.cluster_endpoint
     cluster_ca_certificate = base64decode(module.cluster.cluster_certificate_authority_data)
-    exec = local.kubernetes_api_token_command
+    exec                   = local.kubernetes_api_token_command
   }
 }

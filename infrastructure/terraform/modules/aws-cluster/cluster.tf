@@ -13,13 +13,13 @@ module "eks" {
   enable_cluster_creator_admin_permissions = true
 
   addons = {
-    coredns = {}
+    coredns    = {}
     kube-proxy = {}
     eks-pod-identity-agent = {
       before_compute = true
     }
     vpc-cni = {
-      before_compute = true
+      before_compute       = true
       configuration_values = jsonencode({ enableNetworkPolicy = "true" })
     }
     aws-ebs-csi-driver = {
@@ -35,7 +35,7 @@ module "eks" {
   eks_managed_node_groups = {
     workers = {
       ami_type                   = "AL2023_x86_64_STANDARD"
-      instance_types = [var.node_instance_type]
+      instance_types             = [var.node_instance_type]
       min_size                   = var.node_count
       max_size                   = var.node_count + 1
       desired_size               = var.node_count

@@ -5,7 +5,7 @@ locals {
     for path in fileset(var.kubernetes_directory, "services/*/*.yaml") :
     trimsuffix(basename(path), ".yaml") => {
       namespace = basename(dirname(path))
-      values = yamldecode(file("${var.kubernetes_directory}/${path}"))
+      values    = yamldecode(file("${var.kubernetes_directory}/${path}"))
     }
   }
 

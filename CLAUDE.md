@@ -36,8 +36,9 @@ drives real payments through the whole running stack.
 ```
 
 `test` and `integrationTest` are deliberately separate: JUnit tests tagged `integration`
-(Testcontainers Kafka) are excluded from `test` so CI does not need a Docker daemon.
-CI (`.github/workflows/backend-build.yml`) runs only `./gradlew test`.
+(Testcontainers) are excluded from `test` so a local `test` run needs no Docker daemon.
+CI (`.github/workflows/backend-build.yml`) runs them as two parallel jobs (the hosted Ubuntu
+runner has Docker) and publishes both JUnit results as check runs.
 
 Module naming: each service is a parent project with `<name>-svc`, and (where it owns a
 PostgreSQL schema) `<name>-svc-db-migration` + `<name>-svc-db-migration-changelog`. The
