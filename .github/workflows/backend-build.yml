@@ -43,14 +43,16 @@ jobs:
         working-directory: bank-solution-backend
         run: ./gradlew test --stacktrace
 
+      # Reads the ignored build/ folders directly; dorny/test-reporter only sees files tracked by git.
       - name: Publish unit test results
         if: ${{ !cancelled() }}
-        uses: dorny/test-reporter@v3
+        uses: mikepenz/action-junit-report@v6
         with:
-          name: Unit test results
-          path: 'bank-solution-backend/**/build/test-results/test/*.xml'
-          reporter: java-junit
-          fail-on-error: false
+          check_name: Unit test results
+          report_paths: 'bank-solution-backend/**/build/test-results/test/*.xml'
+          detailed_summary: true
+          include_time_in_summary: true
+          require_tests: true
 
       - name: Upload unit test reports
         if: ${{ !cancelled() }}
@@ -88,14 +90,16 @@ jobs:
         working-directory: bank-solution-backend
         run: ./gradlew integrationTest --continue --stacktrace
 
+      # Reads the ignored build/ folders directly; dorny/test-reporter only sees files tracked by git.
       - name: Publish integration test results
         if: ${{ !cancelled() }}
-        uses: dorny/test-reporter@v3
+        uses: mikepenz/action-junit-report@v6
         with:
-          name: Integration test results
-          path: 'bank-solution-backend/**/build/test-results/integrationTest/*.xml'
-          reporter: java-junit
-          fail-on-error: false
+          check_name: Integration test results
+          report_paths: 'bank-solution-backend/**/build/test-results/integrationTest/*.xml'
+          detailed_summary: true
+          include_time_in_summary: true
+          require_tests: true
 
       - name: Upload integration test reports
         if: ${{ !cancelled() }}

@@ -42,17 +42,23 @@ class SchedulerSingleExecutionIntegrationTest {
 
             assertThat(firstReplica.getBean(Scheduler.class).getSchedulerState().isStarted()).isTrue();
             assertThat(secondReplica.getBean(Scheduler.class).getSchedulerState().isStarted()).isTrue();
+            // The first replica starts earlier and can take every early run, so wait until both have competed.
             await().atMost(Duration.ofSeconds(60))
-                    .until(() -> SingleExecutionProbe.findProbeExecutions().size() >= EXPECTED_PROBE_EXECUTIONS);
+                    .until(() -> SingleExecutionProbe.findProbeExecutions().size() >= EXPECTED_PROBE_EXECUTIONS
+                            && findPickingReplicaNames(SingleExecutionProbe.findProbeExecutions())
+                                    .containsAll(List.of(FIRST_REPLICA_NAME, SECOND_REPLICA_NAME)));
         }
 
         List<ProbeExecution> probeExecutions = SingleExecutionProbe.findProbeExecutions();
         assertThat(probeExecutions).extracting(ProbeExecution::executionTime).doesNotHaveDuplicates();
         assertThat(SingleExecutionProbe.findMaxConcurrentExecutions()).isEqualTo(1);
-        assertThat(probeExecutions)
-                .extracting(probeExecution -> probeExecution.pickedBy().substring(0, probeExecution.pickedBy().indexOf('@')))
-                .containsOnly(FIRST_REPLICA_NAME, SECOND_REPLICA_NAME)
-                .contains(FIRST_REPLICA_NAME, SECOND_REPLICA_NAME);
+        assertThat(findPickingReplicaNames(probeExecutions)).containsOnly(FIRST_REPLICA_NAME, SECOND_REPLICA_NAME);
+    }
+
+    private static List<String> findPickingReplicaNames(List<ProbeExecution> probeExecutions) {
+        return probeExecutions.stream()
+                .map(probeExecution -> probeExecution.pickedBy().substring(0, probeExecution.pickedBy().indexOf('@')))
+                .toList();
     }
 
     private static ConfigurableApplicationContext startReplica(String replicaName) {

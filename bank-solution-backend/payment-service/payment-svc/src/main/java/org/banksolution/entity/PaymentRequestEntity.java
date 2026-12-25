@@ -7,6 +7,7 @@ import org.banksolution.enums.Currency;
 import org.banksolution.enums.FixedSide;
 import org.banksolution.enums.PaymentScheme;
 import org.banksolution.enums.PaymentType;
+import org.springframework.data.domain.Persistable;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -19,7 +20,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Entity(name = "payment_request")
 @Table(name = "payment_request")
-public class PaymentRequestEntity extends BaseEntity {
+public class PaymentRequestEntity extends BaseEntity implements Persistable<UUID> {
 
     @Id
     @Column(name = "id", nullable = false, updatable = false)
@@ -71,5 +72,25 @@ public class PaymentRequestEntity extends BaseEntity {
 
     @Column(name = "applied_exchange_rate", precision = 19, scale = 8)
     private BigDecimal appliedExchangeRate;
+
+    // The id is derived from the Idempotency-Key, so Spring Data would merge (select, then update) a new payment.
+    // persist makes a concurrent duplicate fail on the primary key, which IdempotentPaymentService replays.
+    @Transient
+    @Builder.Default
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private boolean newPaymentRequest = true;
+
+    @Override
+    public boolean isNew() {
+        return newPaymentRequest;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markPersisted() {
+        newPaymentRequest = false;
+    }
 }
 
