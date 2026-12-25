@@ -13,21 +13,18 @@ repositories {
     }
 }
 
-dependencyManagement {
-    imports {
-        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
-    }
-}
 
 dependencies {
     api 'org.springframework.boot:spring-boot-starter-data-jpa'
     api 'org.springframework.kafka:spring-kafka'
     api project(':scheduler-library:scheduler')
     api "org.apache.avro:avro:${apacheAvroVersion}"
+
     implementation "io.confluent:kafka-avro-serializer:${avroSerializerVersion}"
     implementation 'io.micrometer:micrometer-tracing'
     implementation 'io.micrometer:micrometer-core'
 
+    // For testing, we need to include the dependencies that are used in the main source set.
     testImplementation project(':scheduler-library:scheduler-db-migration-changelog')
     testImplementation project(':outbox-library:outbox-db-migration-changelog')
     testImplementation project(':avro-schema-library-java')
@@ -35,9 +32,9 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-liquibase'
     testImplementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
     testImplementation 'org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:postgresql'
-    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-kafka'
     testRuntimeOnly 'org.postgresql:postgresql'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

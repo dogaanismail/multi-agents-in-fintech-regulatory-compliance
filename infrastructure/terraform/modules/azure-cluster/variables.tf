@@ -30,10 +30,10 @@ variable "node_disk_size_gb" {
 
 variable "api_allowed_cidrs" {
   description = "CIDR blocks allowed to reach the Kubernetes API. Empty leaves the API open to any address."
-  type = list(string)
+  type        = list(string)
 }
 
 variable "tags" {
   description = "Tags applied to the resource group and the cluster."
-  type = map(string)
+  type        = map(string)
 }

@@ -6,6 +6,6 @@ WORKDIR /usr/app
 
 COPY build/libs/account-svc-0.0.1-SNAPSHOT.jar /usr/app/
 
-ENV JAVA_OPTS="-Xmx256m"
+ENV JAVA_OPTS="-Xmx256m -Dorg.apache.avro.SERIALIZABLE_PACKAGES=com.aml"
 
 CMD exec java $JAVA_OPTS -jar account-svc-0.0.1-SNAPSHOT.jar

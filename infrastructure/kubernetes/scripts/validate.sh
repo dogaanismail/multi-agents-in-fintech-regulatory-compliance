@@ -12,7 +12,15 @@ for chart_directory in "$KUBERNETES_DIRECTORY"/charts/service-types/* "$KUBERNET
     helm lint "$chart_directory" --quiet
 done
 
+# A cache directory keeps downloaded schemas between runs; two workers stay below the download rate limit.
+CACHE_ARGUMENTS=()
+if [[ -n "${KUBECONFORM_CACHE_DIRECTORY:-}" ]]; then
+    CACHE_ARGUMENTS=(-cache "$KUBECONFORM_CACHE_DIRECTORY")
+fi
+
 kubeconform \
+    ${CACHE_ARGUMENTS[@]+"${CACHE_ARGUMENTS[@]}"} \
+    -n 2 \
     -strict \
     -summary \
     -output text \

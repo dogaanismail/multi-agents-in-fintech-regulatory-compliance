@@ -50,5 +50,16 @@ jobs:
             | sudo tar -xz -C /usr/local/bin kubeconform
           kubeconform -v
 
+      # raw.githubusercontent.com rate-limits bursts of schema downloads, so keep them between runs.
+      - name: Cache kubeconform schemas
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-${{ env.KUBECONFORM_VERSION }}-${{ hashFiles('infrastructure/kubernetes/**') }}
+          restore-keys: kubeconform-${{ env.KUBECONFORM_VERSION }}-
+
       - name: Render every ArgoCD app and validate it
-        run: infrastructure/kubernetes/scripts/validate.sh
+        run: |
+          mkdir -p "$HOME/.cache/kubeconform"
+          export KUBECONFORM_CACHE_DIRECTORY="$HOME/.cache/kubeconform"
+          infrastructure/kubernetes/scripts/validate.sh

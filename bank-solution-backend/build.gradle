@@ -1,5 +1,24 @@
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
+buildscript {
+    dependencies {
+        constraints {
+            add('classpath', "org.apache.commons:commons-lang3:${commonsLang3Version}") {
+                because 'CVE-2025-48924; spring-boot-gradle-plugin 4.2.1 brings 3.16.0 through commons-compress'
+            }
+            add('classpath', "commons-codec:commons-codec:${property('commons-codec.version')}") {
+                because 'spring-boot-gradle-plugin 4.2.1 brings 1.17.1 through commons-compress'
+            }
+            add('classpath', "tools.jackson.core:jackson-core:${property('jackson-bom.version')}") {
+                because 'CVE-2026-142547; spring-boot-gradle-plugin 4.2.1 brings 3.1.9'
+            }
+            add('classpath', "tools.jackson.core:jackson-databind:${property('jackson-bom.version')}") {
+                because 'CVE-2026-142547; spring-boot-gradle-plugin 4.2.1 brings 3.1.9'
+            }
+        }
+    }
+}
+
 plugins {
     id 'org.springframework.boot' version "${springframeworkBootVersion}" apply false
     id 'io.spring.dependency-management' version "${springDependencyManagementVersion}"
@@ -33,9 +52,31 @@ subprojects {
         imports {
             mavenBom SpringBootPlugin.BOM_COORDINATES
         }
+        // The Spring Cloud BOM manages bcprov at 1.86, and a BOM rule wins over a Gradle constraint.
+        dependencies {
+            dependency "org.bouncycastle:bcprov-jdk18on:${bouncyCastleVersion}"
+        }
     }
 
     dependencies {
+        constraints {
+            add('implementation', "org.xerial.snappy:snappy-java:${snappyJavaVersion}") {
+                because 'CVE-2026-93451/93452/108106/116590; kafka-clients 4.4.0 (latest) brings 1.1.10.7'
+            }
+            add('implementation', "at.yawk.lz4:lz4-java:${lz4JavaVersion}") {
+                because 'CVE-2026-106449/106450/106451; kafka-clients 4.4.0 (latest) brings 1.11.2'
+            }
+            add('implementation', "com.google.guava:guava:${guavaVersion}") {
+                because 'CVE-2026-102554; Confluent 8.4.1 (latest) brings 32.0.1-jre, gRPC 1.84.1 brings 33.6.0-android'
+            }
+            add('implementation', "com.github.luben:zstd-jni:${zstdJniVersion}") {
+                because 'CVE-2026-150713/150714/150715/150716; kafka-clients 4.4.0 (latest) brings 1.5.7-17'
+            }
+            add('testImplementation', "org.objenesis:objenesis:${objenesisVersion}") {
+                because 'mockito-core 5.24.0 (Boot 4.2.1) brings 3.3'
+            }
+        }
+
         compileOnly 'org.projectlombok:lombok'
         annotationProcessor 'org.projectlombok:lombok'
 
@@ -46,5 +87,21 @@ subprojects {
 
     test {
         useJUnitPlatform()
+    }
+
+    // android-json (CVE-2026-110974) is an unmaintained 2013 org.json copy with no fix. jsonassert brings it
+    // through spring-boot-starter-test. Use the maintained org.json, which has the same classes.
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute module('com.vaadin.external.google:android-json') using module("org.json:json:${orgJsonVersion}") because 'CVE-2026-110974, no fixed version'
+        }
+    }
+
+    // Avro 1.12.2 loads generated classes by name only from trusted packages; ours are all under com.aml.
+    tasks.withType(Test).configureEach {
+        systemProperty 'org.apache.avro.SERIALIZABLE_PACKAGES', 'com.aml'
+    }
+    tasks.withType(JavaExec).configureEach {
+        systemProperty 'org.apache.avro.SERIALIZABLE_PACKAGES', 'com.aml'
     }
 }

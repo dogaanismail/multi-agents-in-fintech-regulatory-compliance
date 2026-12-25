@@ -24,7 +24,7 @@ module "platform" {
   repository_url       = var.repository_url
   release              = var.release
   image_registry       = var.image_registry
-  image_tag = trimprefix(var.release, "v")
+  image_tag            = trimprefix(var.release, "v")
 
   depends_on = [module.cluster]
 }

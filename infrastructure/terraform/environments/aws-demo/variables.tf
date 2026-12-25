@@ -3,7 +3,7 @@ variable "release" {
   type        = string
 
   validation {
-    condition = can(regex("^v[0-9]+\\.[0-9]+\\.[0-9]+$", var.release))
+    condition     = can(regex("^v[0-9]+\\.[0-9]+\\.[0-9]+$", var.release))
     error_message = "release must be a version tag such as v1.0.0."
   }
 }
@@ -40,8 +40,8 @@ variable "node_count" {
 
 variable "api_allowed_cidrs" {
   description = "CIDR blocks allowed to reach the Kubernetes API, for example your office IP as x.x.x.x/32."
-  type = list(string)
-  default = ["0.0.0.0/0"]
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }
 
 variable "repository_url" {

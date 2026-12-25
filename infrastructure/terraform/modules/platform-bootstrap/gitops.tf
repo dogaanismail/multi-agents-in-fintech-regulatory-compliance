@@ -5,7 +5,7 @@ resource "helm_release" "argocd" {
   repository       = "https://argoproj.github.io/argo-helm"
   chart            = "argo-cd"
   version          = "10.9.2"
-  values = [file("${var.kubernetes_directory}/platform/argocd/values.yaml")]
+  values           = [file("${var.kubernetes_directory}/platform/argocd/values.yaml")]
 }
 
 resource "helm_release" "bank_solution_apps" {
