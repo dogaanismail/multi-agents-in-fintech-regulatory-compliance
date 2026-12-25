@@ -51,13 +51,13 @@ crash-loops ("Not enough disk space" on the CNPG cluster).
 
 ### Service types
 
-| Type                | Gives you                                                                                           | Services            |
-|---------------------|-----------------------------------------------------------------------------------------------------|---------------------|
-| `java-microservice` | Tuned JVM, Actuator probes, optional `datasource`, `messaging`, `migration`                         | 10 banking services |
-| `gateway`           | Tuned JVM, Actuator probes; routes as env vars                                                      | backoffice-gateway  |
-| `frontend`          | nginx on :80, probes on `/`, 64 Mi                                                                  | backoffice-ui       |
-| `ai-service`        | Python with optional SQLAlchemy `datasource`, Kafka, Alembic `migration.command`, `persistentPaths` | marl-orchestrator   |
-| `ai-agent`          | Python, probes on `/api/v1/health`, non-root                                                        | ML agents           |
+| Type                | Gives you                                                                                           | Services                            |
+|---------------------|-----------------------------------------------------------------------------------------------------|-------------------------------------|
+| `java-microservice` | Tuned JVM, Actuator probes, optional `datasource`, `messaging`, `migration`                         | 10 banking services                 |
+| `gateway`           | Tuned JVM, Actuator probes; routes as env vars                                                      | backoffice-gateway                  |
+| `frontend`          | nginx on :80, probes on `/`, 64 Mi                                                                  | backoffice-ui                       |
+| `ai-service`        | Python with optional SQLAlchemy `datasource`, Kafka, Alembic `migration.command`, `persistentPaths` | marl-orchestrator, live-payment-map |
+| `ai-agent`          | Python, probes on `/api/v1/health`, non-root                                                        | ML agents                           |
 
 A block that a type does not declare is off. Anything in a type can be overridden per service (e.g. `ledger-service`
 adds `jvm.extraOptions` and an `Unconfined` seccomp profile; `schema-registry` uses `extraEnv` for a Downward API
@@ -74,7 +74,9 @@ single source of truth. Subjects to register are listed in that chart's `values.
 Every service gets a NetworkPolicy: it may open connections to exactly what it declares (`networkPolicy.egress`), and
 it accepts connections on its port only from the callers it declares (`networkPolicy.ingress`, e.g. payment-engine only
 from `backoffice-gateway`). Kubelet probes and `kubectl port-forward` are unaffected by ingress rules. `backoffice-ui`
-declares no ingress, as the public entry point. Kafka's listener only admits pods labelled
+declares no ingress, as the public entry point. `networkPolicy.denyIngress: true` accepts no callers at all, so only
+`kubectl port-forward` reaches the pod (`live-payment-map`, whose demo button creates payments). Kafka's listener only
+admits pods labelled
 `banksolution.io/kafka-client: "true"`, which the library sets on every service with `messaging`.
 
 - `networkPolicy.egress` in the service file lists what it calls: `account-service` (same namespace),

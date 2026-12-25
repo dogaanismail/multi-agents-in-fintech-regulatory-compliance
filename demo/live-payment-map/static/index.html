@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live Payment Map</title>
+    <link rel="stylesheet" href="/static/live-payment-map.css">
+</head>
+<body>
+<header class="top-bar">
+    <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Live Payment Map</h1>
+        <span id="connectionStatus" class="pill pill-waiting">Connecting</span>
+    </div>
+    <div class="controls">
+        <div id="demoPaymentControls" class="segmented" role="group" aria-label="Send a payment" hidden>
+            <button type="button" class="segment segment-send" data-scenario="normal">Normal payment</button>
+            <button type="button" class="segment segment-send" data-scenario="large">Large payment</button>
+            <button type="button" class="segment segment-send" data-scenario="random">Random</button>
+            <button type="button" id="autoPaymentButton" class="segment">Auto</button>
+        </div>
+        <span id="demoPaymentStatus" class="demo-payment-status" role="status"></span>
+        <label class="control">Speed
+            <select id="speedSelect">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+            </select>
+        </label>
+        <div class="segmented" role="group" aria-label="Words">
+            <button type="button" id="simpleWordsButton" class="segment is-selected">Simple words</button>
+            <button type="button" id="technicalWordsButton" class="segment">Technical</button>
+        </div>
+        <button type="button" id="pauseButton" class="button">Pause</button>
+        <button type="button" id="followButton" class="button is-selected">Follow new payments</button>
+        <button type="button" id="themeButton" class="button" aria-label="Change the theme">Theme</button>
+        <button type="button" id="clearButton" class="button">Clear</button>
+    </div>
+</header>
+
+<main class="layout">
+    <section class="map-panel">
+        <svg id="paymentMap" viewBox="0 0 1400 760" role="img"
+             aria-label="Map of the services and the Kafka message bus"></svg>
+        <div id="topicStrip" class="topic-strip" aria-label="Kafka topics"></div>
+    </section>
+
+    <aside class="side-panel">
+        <section class="card">
+            <div class="card-heading">
+                <h2>Payment</h2>
+                <button type="button" id="replayButton" class="button button-small" disabled>Replay</button>
+            </div>
+            <div id="paymentSummary" class="payment-summary">
+                <p class="empty-state">Click "Normal payment" or "Large payment", or send a payment from the backoffice.
+                    It shows here.</p>
+            </div>
+            <ol id="recentPayments" class="recent-payments"></ol>
+        </section>
+
+        <section class="card">
+            <h2>AI team</h2>
+            <div id="aiTeam" class="ai-team">
+                <p class="empty-state">Three AI experts check each payment. The team captain decides.</p>
+            </div>
+        </section>
+
+        <section class="card card-grow">
+            <h2>Steps</h2>
+            <ol id="stepTimeline" class="step-timeline"></ol>
+        </section>
+    </aside>
+</main>
+
+<script src="/static/live-payment-map.js"></script>
+</body>
+</html>

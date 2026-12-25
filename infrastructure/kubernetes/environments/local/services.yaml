@@ -84,3 +84,4 @@ messaging:
       payment-service: local-payment-service-kafka
       risk-engine-service: local-risk-engine-service-kafka
       marl-orchestrator: local-marl-orchestrator-kafka
+      live-payment-map: local-live-payment-map-kafka

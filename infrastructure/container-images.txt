@@ -24,3 +24,4 @@ transaction-pattern-agent                docker   ai-services/agents/transaction
 customer-risk-agent                      docker   ai-services/agents/customer_risk_agent
 network-analysis-agent                   docker   ai-services/agents/network_analysis_agent
 marl-orchestrator                        docker   ai-services/marl_orchestrator
+live-payment-map                         docker   demo/live-payment-map

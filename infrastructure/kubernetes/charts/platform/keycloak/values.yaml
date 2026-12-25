@@ -30,6 +30,7 @@ serviceClients:
   beneficiary-service: banking
   marl-orchestrator: ai
   mobile-gateway: banking
+  live-payment-map: ai
 
 createSecrets: false
 secrets: { }

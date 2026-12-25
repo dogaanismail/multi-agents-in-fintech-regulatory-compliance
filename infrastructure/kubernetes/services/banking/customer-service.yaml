@@ -25,3 +25,4 @@ networkPolicy:
     - beneficiary-service
     - backoffice-gateway
     - mobile-gateway
+    - ai/live-payment-map

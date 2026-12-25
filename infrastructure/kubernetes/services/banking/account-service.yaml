@@ -33,6 +33,7 @@ networkPolicy:
     - risk-engine-service
     - backoffice-gateway
     - mobile-gateway
+    - ai/live-payment-map
   egress:
     - customer-service
     - ledger-service

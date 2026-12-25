@@ -30,5 +30,6 @@ networkPolicy:
   ingress:
     - account-service
     - backoffice-gateway
+    - ai/live-payment-map
   egress:
     - tigerbeetle

@@ -11,3 +11,4 @@ secrets:
     beneficiary-service: local-beneficiary-service-secret
     marl-orchestrator: local-marl-orchestrator-secret
     mobile-gateway: local-mobile-gateway-secret
+    live-payment-map: local-live-payment-map-secret

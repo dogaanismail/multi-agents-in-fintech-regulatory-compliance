@@ -70,7 +70,7 @@ spec:
       {{- include "banksolution-common.selectorLabels" . | nindent 6 }}
   policyTypes:
     - Egress
-    {{- if .Values.networkPolicy.ingress }}
+    {{- if or .Values.networkPolicy.ingress .Values.networkPolicy.denyIngress }}
     - Ingress
     {{- end }}
   {{- with .Values.networkPolicy.ingress }}

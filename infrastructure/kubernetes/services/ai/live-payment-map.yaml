@@ -1,0 +1,52 @@
+serviceType: ai-service
+
+image:
+  repository: live-payment-map
+
+containerPort: 1010
+
+env:
+  PORT: 1010
+  KAFKA_CONSUMER_GROUP: live-payment-map-group
+  DEMO_PAYMENTS_ENABLED: "true"
+  SERVICE_CLIENT_ID: live-payment-map
+  CUSTOMER_SERVICE_URL: http://customer-service.banking:5001/api/v1/customers
+  ACCOUNT_SERVICE_URL: http://account-service.banking:5002/api/v1/accounts
+  PAYMENT_SERVICE_URL: http://payment-service.banking:5003/api/v1/payments
+  LEDGER_SERVICE_URL: http://ledger-service.banking:5013/api/v1/ledger/postings
+
+messaging:
+  enabled: true
+  consumerGroup: live-payment-map-group
+  consumes:
+    payment-created: payment-created-events
+    risk-assessment-requested: risk.assessment.requested
+    fraud-analysis-requested: fraud.analysis.requested
+    fraud-analysis-completed: fraud.analysis.completed
+    risk-assessment-completed: risk.assessment.completed
+    ledger-posting-requested: ledger.posting.requested
+    ledger-posting-completed: ledger.posting.completed
+    wallet-balance-changed: ledger.wallet.balance.changed
+    payment-snapshot-events: payment-snapshot-events
+    payment-completed: payment-completed-events
+    agent-manual-feedback: agent.manual.feedback
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+networkPolicy:
+  denyIngress: true
+  egress:
+    - banking/customer-service
+    - banking/account-service
+    - banking/payment-service
+    - banking/ledger-service
+
+secretEnv:
+  - name: SERVICE_CLIENT_SECRET
+    secretName: live-payment-map-keycloak-client
+    key: client-secret

@@ -30,6 +30,7 @@ networkPolicy:
   ingress:
     - backoffice-gateway
     - mobile-gateway
+    - ai/live-payment-map
   egress:
     - account-service
     - internet-https

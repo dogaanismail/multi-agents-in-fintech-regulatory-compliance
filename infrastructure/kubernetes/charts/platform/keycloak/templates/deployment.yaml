@@ -37,6 +37,13 @@ spec:
               value: {{ .Values.database.host | quote }}
             - name: PGPORT
               value: {{ .Values.database.port | quote }}
+            - name: PGDATABASE
+              value: {{ .Values.database.name | quote }}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.credentialsSecret }}
+                  key: username
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
